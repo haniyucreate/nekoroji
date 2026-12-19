@@ -508,7 +508,7 @@ details.adv[open] summary{margin-bottom:10px}
 #title .pkg span{white-space:nowrap;padding:0 11px;font-size:13px;font-weight:700;color:#3A3A3A;line-height:1.2}
 #title .pkg span+span{border-left:1.5px solid #9A948A}
 #title .pkg b{font-size:17px;margin:0 1px}
-#title .inapp{margin:8px 0 0;font-size:13px;font-weight:700;color:#3A3A3A;text-align:center;line-height:1.6}#title .inapp a{display:inline-block;padding:4px 14px;border-radius:999px;background:var(--c-black);color:var(--c-white);text-decoration:none}
+#title .inapp{margin:8px 0 0;font-size:13px;font-weight:700;color:#3A3A3A;text-align:center;line-height:1.6}#title .inapp small{font-size:12px;font-weight:500;color:#5A5248}
 #demoTap{position:absolute;inset:0;z-index:9;display:flex;align-items:flex-end;justify-content:center;padding-bottom:120px}
 #demoTap span{background:rgba(40,40,40,.85);color:var(--c-white);border-radius:999px;padding:6px 16px;font-size:14px;font-weight:700;animation:dpulse 2s ease-in-out infinite}
 @keyframes dpulse{50%{opacity:.55}}
@@ -666,7 +666,7 @@ rt{font-size:.5em;font-weight:700;letter-spacing:.04em}.pbr{display:none}
     <div class="tbtns"><button class="tbtn pri big" id="startBtn">あそぶ</button>
       <div class="tsub"><button class="tlink" id="howBtn" data-ic="help">あそびかた</button><button class="tlink sub" id="editBtn" data-ic="edit">カードをつくる</button></div>
       <div class="pkg" aria-label="2〜4人・約10分・6歳以上"><span><b>2〜4</b>人</span><span>約<b>10</b>分</span><span><b>6</b>歳以上</span></div>
-      <p class="inapp hide" id="inapp"><a id="inappGo" href="#">Chromeで ひらきなおす</a></p></div>
+      <p class="inapp hide" id="inapp"><span class="cl">ブラウザで ひらくと あそびやすいよ</span><br><small><span class="cl">下の ︙ から「ブラウザで開く」</span></small></p></div>
   </div>
 </div>
 
@@ -7146,15 +7146,13 @@ var Store = {
     const K = KINDS[k];
     return '<span data-k="' + k + '"' + (K.w > K.h ? ' class="loaf"' : '') + '>' + tokSVG(k) + '</span>';
   }).join('');
-  // X の アプリの 中の ブラウザ（Android）で ひらかれたとき：Chrome で ひらきなおす ボタンを 出す。
-  // その ブラウザは UA が ふつうの Chrome と 同じなので、どこから 来たか（referrer）で 見分ける。iPhone は 切りかえ方を 確かめられて いないので 出さない
+  // X の アプリの 中の ブラウザ（Android）で ひらかれたとき：︙ の「ブラウザで開く」を 案内する。
+  // その ブラウザは UA が ふつうの Chrome と 同じなので、どこから 来たか（referrer）で 見分ける。
+  // intent:// や googlechrome:// で Chrome を 呼ぶ やり方は、ポストから ひらいた ときに X が 通さなかった（2026-12-19 に 4とおり ためした）。iPhone は 確かめられないので 出さない
   (function () {
     const ref = document.referrer || '';
     // DM などからは android-app://com.twitter.android/、ポストの リンクからは t.co などに なる ことが ある
     if (!/Android/.test(navigator.userAgent) || !/^(android-app:\/\/com\.twitter\.android|https?:\/\/(t\.co|(mobile\.)?(x|twitter)\.com)\/)/.test(ref)) return;
-    const here = location.href.split('#')[0],
-      u = here.replace(/^https?:\/\//, '');
-    $('inappGo').href = 'intent://' + u + '#Intent;scheme=https;action=android.intent.action.VIEW;S.browser_fallback_url=' + encodeURIComponent(here) + ';end';
     $('inapp').classList.remove('hide');
   })();
   function titleCat(k) {
