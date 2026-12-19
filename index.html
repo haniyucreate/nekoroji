@@ -7150,7 +7150,8 @@ var Store = {
   // その ブラウザは UA が ふつうの Chrome と 同じなので、どこから 来たか（referrer）で 見分ける。iPhone は 切りかえ方を 確かめられて いないので 出さない
   (function () {
     const ref = document.referrer || '';
-    if (!/Android/.test(navigator.userAgent) || ref.indexOf('android-app://com.twitter.android') !== 0) return;
+    // DM などからは android-app://com.twitter.android/、ポストの リンクからは t.co などに なる ことが ある
+    if (!/Android/.test(navigator.userAgent) || !/^(android-app:\/\/com\.twitter\.android|https?:\/\/(t\.co|(mobile\.)?(x|twitter)\.com)\/)/.test(ref)) return;
     const here = location.href.split('#')[0],
       u = here.replace(/^https?:\/\//, '');
     $('inappGo').href = 'intent://' + u + '#Intent;scheme=https;action=android.intent.action.VIEW;S.browser_fallback_url=' + encodeURIComponent(here) + ';end';
