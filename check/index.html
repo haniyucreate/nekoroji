@@ -60,6 +60,9 @@ a.b.g{background:#6B6B6B}
     var vv = window.visualViewport, ps = getComputedStyle(document.getElementById('probe')), f = document.getElementById('foot').getBoundingClientRect();
     return [
       ['UA', navigator.userAgent],
+      ['referrer（どこから来たか）', document.referrer || 'なし'],
+      ['UA-CH', navigator.userAgentData ? navigator.userAgentData.brands.map(function (b) { return b.brand + ' ' + b.version; }).join(' / ') : 'なし'],
+      ['history.length', history.length],
       ['innerWidth × innerHeight', innerWidth + ' × ' + innerHeight],
       ['outerWidth × outerHeight', outerWidth + ' × ' + outerHeight],
       ['clientWidth × clientHeight', document.documentElement.clientWidth + ' × ' + document.documentElement.clientHeight],
