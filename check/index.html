@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="color-scheme" content="only light">
+<title>画面の確かめ｜ネコロジ</title>
+<!-- アプリの 中の ブラウザ（X など）で、画面の 大きさや 名のりが どう 見えるかを 出す ページ。アプリの 直しに 使う -->
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;background:#EAE7E1;color:#282828;font-family:system-ui,sans-serif}
+main{padding:12px 14px 90px 50px;max-width:600px;margin:0 auto}
+h1{font-size:18px;margin:0 0 6px}
+p{font-size:14px;line-height:1.6;margin:0 0 10px}
+table{width:100%;border-collapse:collapse;font-size:13px;background:#fff;border-radius:8px;overflow:hidden}
+th,td{padding:5px 8px;border-bottom:1px solid #E0DBD2;text-align:left;vertical-align:top}
+th{white-space:nowrap;width:42%;color:#5A5248;font-weight:600}
+td{word-break:break-all;font-family:ui-monospace,monospace}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+button,a.b{flex:1 1 140px;min-height:44px;border:0;border-radius:6px;background:#282828;color:#fff;font-size:14px;font-weight:700;text-decoration:none;display:flex;align-items:center;justify-content:center;padding:0 10px;text-align:center}
+a.b.g{background:#6B6B6B}
+#log{font-size:12px;color:#5A5248;min-height:1.6em}
+/* 高さの ものさし：それぞれ 画面の 下に つく 色の 線（どこで 切れるかを 見る） */
+.ruler{position:fixed;left:0;width:10px;top:0;pointer-events:none;z-index:5}
+#rVh{height:100vh;background:rgba(220,40,40,.55);left:0}
+#rDvh{height:100dvh;background:rgba(30,120,220,.55);left:10px}
+#rSvh{height:100svh;background:rgba(40,160,70,.55);left:20px}
+#rLvh{height:100lvh;background:rgba(230,140,20,.55);left:30px}
+/* 下に 固定した 段（アプリの「はじめる」と 同じ つけ方） */
+#foot{position:fixed;left:0;right:0;bottom:0;background:#282828;color:#fff;font-size:13px;text-align:center;padding:10px 12px calc(10px + env(safe-area-inset-bottom));z-index:6}
+#probe{position:fixed;left:0;top:0;width:1px;height:1px;visibility:hidden;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.pad{height:900px;background:repeating-linear-gradient(#EAE7E1 0 49px,#D6D0C6 49px 50px);border-radius:8px;margin-top:12px;font-size:12px;color:#5A5248;padding:8px}
+</style></head><body>
+<div class="ruler" id="rVh"></div><div class="ruler" id="rDvh"></div><div class="ruler" id="rSvh"></div><div class="ruler" id="rLvh"></div>
+<div id="probe"></div>
+<main>
+<h1>画面の確かめ</h1>
+<p>Xの中のブラウザで開いて、この画面を写して送ってください。下までスクロールした画面も、1枚ほしいです。</p>
+<p>左はしの色の線は、高さのものさしです（赤 100vh・青 100dvh・緑 100svh・だいだい 100lvh）。下の黒い段は、画面の下に固定した段です。</p>
+<table id="t"></table>
+<div class="btns">
+<button id="copy">結果をコピー</button>
+</div>
+<p>ほかのブラウザで開けるかの試し（開かなくても大丈夫です。どうなったかを教えてください）：</p>
+<div class="btns">
+<a class="b g" id="and" href="#">Android：ブラウザで開く</a>
+<a class="b g" id="ios" href="#">iPhone：Safariで開く</a>
+</div>
+<div id="log"></div>
+<div class="pad">ここから下は、スクロールの試し用です。</div>
+</main>
+<div id="foot">下に固定した段（ここが見えていれば、下はかくれていない）</div>
+<script>
+(function () {
+  var APP = 'haniyucreate.github.io/nekoroji/';
+  document.getElementById('and').href = 'intent://' + APP + '#Intent;scheme=https;action=android.intent.action.VIEW;S.browser_fallback_url=' + encodeURIComponent('https://' + APP) + ';end';
+  document.getElementById('ios').href = 'x-safari-https://' + APP;
+  var t = document.getElementById('t');
+  function px(id) { return Math.round(document.getElementById(id).getBoundingClientRect().height); }
+  function rows() {
+    var vv = window.visualViewport, ps = getComputedStyle(document.getElementById('probe')), f = document.getElementById('foot').getBoundingClientRect();
+    return [
+      ['UA', navigator.userAgent],
+      ['innerWidth × innerHeight', innerWidth + ' × ' + innerHeight],
+      ['outerWidth × outerHeight', outerWidth + ' × ' + outerHeight],
+      ['clientWidth × clientHeight', document.documentElement.clientWidth + ' × ' + document.documentElement.clientHeight],
+      ['visualViewport', vv ? Math.round(vv.width) + ' × ' + Math.round(vv.height) + '（上 ' + Math.round(vv.offsetTop) + '・倍率 ' + vv.scale + '）' : 'なし'],
+      ['screen', screen.width + ' × ' + screen.height + '（avail ' + screen.availWidth + ' × ' + screen.availHeight + '）'],
+      ['devicePixelRatio', devicePixelRatio],
+      ['100vh / dvh / svh / lvh', px('rVh') + ' / ' + px('rDvh') + ' / ' + px('rSvh') + ' / ' + px('rLvh')],
+      ['safe-area 上・右・下・左', [ps.paddingTop, ps.paddingRight, ps.paddingBottom, ps.paddingLeft].join(' ')],
+      ['下の段の 上・下', Math.round(f.top) + ' ・ ' + Math.round(f.bottom)],
+      ['scrollY', Math.round(scrollY)],
+      ['standalone', (matchMedia('(display-mode: standalone)').matches || navigator.standalone) ? 'はい' : 'いいえ'],
+      ['向き', (screen.orientation && screen.orientation.type) || orientation || '']
+    ];
+  }
+  function draw() {
+    t.innerHTML = rows().map(function (r) { return '<tr><th>' + r[0] + '</th><td>' + String(r[1]).replace(/</g, '&lt;') + '</td></tr>'; }).join('');
+  }
+  draw();
+  ['resize', 'scroll', 'orientationchange'].forEach(function (e) { window.addEventListener(e, draw, { passive: true }); });
+  if (window.visualViewport) { visualViewport.addEventListener('resize', draw); visualViewport.addEventListener('scroll', draw); }
+  setInterval(draw, 1000);
+  var log = document.getElementById('log');
+  document.getElementById('copy').addEventListener('click', function () {
+    var s = rows().map(function (r) { return r[0] + '：' + r[1]; }).join('\n');
+    function ok() { log.textContent = 'コピーしました。'; }
+    function ng() { var a = document.createElement('textarea'); a.value = s; document.body.appendChild(a); a.select(); try { document.execCommand('copy'); ok(); } catch (e) { log.textContent = 'コピーできませんでした。画面を写してください。'; } a.remove(); }
+    if (navigator.clipboard) navigator.clipboard.writeText(s).then(ok, ng); else ng();
+  });
+  ['and', 'ios'].forEach(function (id) {
+    document.getElementById(id).addEventListener('click', function () { log.textContent = 'ためしました（' + id + '）。開かないときは、何も起きないか、エラーが出ます。'; });
+  });
+})();
+</script>
+</body></html>
