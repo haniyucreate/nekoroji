@@ -40,9 +40,12 @@ a.b.g{background:#6B6B6B}
 <div class="btns">
 <button id="copy">結果をコピー</button>
 </div>
-<p>ほかのブラウザで開けるかの試し（開かなくても大丈夫です。どうなったかを教えてください）：</p>
+<p>ほかのブラウザで開けるかの試し。A〜D を1つずつ押して、どれが Chrome で開いたかを教えてください（開かなくても大丈夫です）。</p>
 <div class="btns">
-<a class="b g" id="and" href="#">Android：ブラウザで開く</a>
+<a class="b g" id="and" href="#">A：intent（前と同じ）</a>
+<a class="b g" id="andC" href="#">B：intent＋Chrome指定</a>
+<a class="b g" id="andG" href="#">C：googlechrome://</a>
+<a class="b g" id="andS" href="#">D：intent（アクションなし）</a>
 <a class="b g" id="ios" href="#">iPhone：Safariで開く</a>
 </div>
 <div id="log"></div>
@@ -54,6 +57,9 @@ a.b.g{background:#6B6B6B}
   var APP = 'haniyucreate.github.io/nekoroji/';
   document.getElementById('and').href = 'intent://' + APP + '#Intent;scheme=https;action=android.intent.action.VIEW;S.browser_fallback_url=' + encodeURIComponent('https://' + APP) + ';end';
   document.getElementById('ios').href = 'x-safari-https://' + APP;
+  document.getElementById('andC').href = 'intent://' + APP + '#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=' + encodeURIComponent('https://' + APP) + ';end';
+  document.getElementById('andG').href = 'googlechrome://navigate?url=' + encodeURIComponent('https://' + APP);
+  document.getElementById('andS').href = 'intent://' + APP + '#Intent;scheme=https;end';
   var t = document.getElementById('t');
   function px(id) { return Math.round(document.getElementById(id).getBoundingClientRect().height); }
   function rows() {
@@ -91,7 +97,7 @@ a.b.g{background:#6B6B6B}
     function ng() { var a = document.createElement('textarea'); a.value = s; document.body.appendChild(a); a.select(); try { document.execCommand('copy'); ok(); } catch (e) { log.textContent = 'コピーできませんでした。画面を写してください。'; } a.remove(); }
     if (navigator.clipboard) navigator.clipboard.writeText(s).then(ok, ng); else ng();
   });
-  ['and', 'ios'].forEach(function (id) {
+  ['and', 'andC', 'andG', 'andS', 'ios'].forEach(function (id) {
     document.getElementById(id).addEventListener('click', function () { log.textContent = 'ためしました（' + id + '）。開かないときは、何も起きないか、エラーが出ます。'; });
   });
 })();
